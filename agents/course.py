@@ -118,10 +118,13 @@ def _build_write_rows(all_sheet_rows, existing_map):
                 if mc in old and old[mc]:
                     r[mc] = old[mc]
 
-            # 保護項目欄：若現有值跟項目1不同，代表已手動改成旅館名稱
+            # 保護項目欄：若現有值跟項目1不同，代表已改成旅館名稱（CHECKIN 依野澤訂房表回寫）。
+            # 旅館名稱只會出現在「野澤」團客身上，所以只有目前分類仍是野澤才保留；
+            # 若科威後來更正團號、分類變成龍平/斑尾等，舊的旅館名稱就不成立，要恢復成新的分類
+            # （否則會像 #5933 朱媛琦：已是龍平，項目卻一直殘留舊的「火元屋」）
             old_item  = old.get('項目',  '').strip()
             old_item1 = old.get('項目1', '').strip()
-            if old_item and old_item != old_item1:
+            if old_item and old_item != old_item1 and r.get('項目', '') == '野澤':
                 r['項目'] = old_item
 
         row_data = [str(r.get(col, '') or '') for col in COURSE_COLS]
