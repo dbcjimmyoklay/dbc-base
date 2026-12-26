@@ -227,6 +227,14 @@ def run_checkin():
 
     ok_course,  _, _ = run_agent('COURSE 課程安排寫入員', course_run, cleaner_output)
     ok_checkin, _, _ = run_agent('CHECKIN 入住員', checkin_run, cleaner_output)
+
+    # OP備註分頁：要在課程安排與旅館名稱都寫完之後才產生；失敗只提醒，不影響其他步驟
+    if ok_course:
+        try:
+            from agents.opnote import run as opnote_run
+            run_agent('OPNOTE OP備註員', opnote_run, cleaner_output)
+        except Exception as e:
+            print(f"\n  -- OPNOTE 略過：{e} --")
     return ok_course and ok_checkin
 
 
